@@ -176,6 +176,20 @@ def clean_interactions(people_id_col: str | None):
         print(f"[Quarantine] Isolated {len(orphans_df)} orphan rows -> data/lake/quarantine/interactions_orphans.parquet")
     df = df[valid_mask].copy()
 
+    # Clean and quarantine invalid amount_myr values
+    df["amount_myr"] = pd.to_numeric(df["amount_myr"], errors="coerce")
+    neg_mask = df["amount_myr"] < 0
+    if neg_mask.any():
+        neg_df = df[neg_mask].copy()
+        neg_df.to_parquet(quarantine_dir / "interactions_negative_amount.parquet", index=False)
+        print(f"[Quarantine] Isolated {len(neg_df)} negative amount rows -> data/lake/quarantine/interactions_negative_amount.parquet")
+        df = df[~neg_mask].copy()
+
+    null_amt_cnt = int(df["amount_myr"].isna().sum())
+    if null_amt_cnt > 0:
+        df["amount_myr"] = df["amount_myr"].fillna(0.0)
+        print(f"[Clean] Filled {null_amt_cnt} null amount_myr values with 0.0")
+
     out_path = SILVER_DIR / "interactions_clean.parquet"
     df.to_parquet(out_path, index=False)
 
