@@ -1,0 +1,29 @@
+version: 2
+
+models:
+  - name: dim_people
+    description: "PDPA-compliant pseudonymous citizen dimension table."
+    columns:
+      - name: person_hash
+        tests:
+          - unique
+          - not_null
+      - name: state
+        tests:
+          - not_null
+
+  - name: fct_weather_alerts
+    description: "Standardized Malaysian meteorological warning fact table."
+    columns:
+      - name: warning_key
+        tests:
+          - unique
+          - not_null
+
+  - name: mart_state_risk_engagement
+    description: "State-level analytics mart joining citizen engagement with weather alerts."
+    columns:
+      - name: state
+        tests:
+          - unique
+          - not_null

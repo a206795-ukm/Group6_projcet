@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: silver
+    schema: silver
+    tables:
+      - name: weather_warning
+      - name: people_anonymized
+      - name: interactions_clean

@@ -221,3 +221,25 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+
+data/raw/people_pack/
+data/lake/
+.env
+airflow/
+*.db
+__pycache__/
+.venv/
+
+# PDPA 2010: 严禁提交 People Pack 与密钥
+data/raw/people_pack/
+data/lake/
+.env
+airflow/
+*.db
+__pycache__/
+.venv/
+
+dbt_env/target/
+dbt_env/dbt_packages/
+dbt_env/logs/
