@@ -5,5 +5,7 @@ sources:
     schema: silver
     tables:
       - name: weather_warning
+      - name: weather_forecast
+      - name: air_pollution_clean
       - name: people_anonymized
       - name: interactions_clean

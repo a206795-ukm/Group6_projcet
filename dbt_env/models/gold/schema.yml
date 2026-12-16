@@ -20,6 +20,38 @@ models:
           - unique
           - not_null
 
+  - name: fct_air_pollution_monthly
+    description: "Monthly Malaysian air pollution concentrations (PM2.5, PM10, CO, NO2, SO2, O3)."
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: pollution_key
+        data_type: text
+        tests:
+          - unique
+          - not_null
+      - name: date
+        data_type: date
+        tests:
+          - not_null
+      - name: year
+        data_type: integer
+        tests:
+          - not_null
+      - name: month
+        data_type: integer
+        tests:
+          - not_null
+      - name: pollutant
+        data_type: text
+        tests:
+          - not_null
+      - name: concentration
+        data_type: double precision
+        tests:
+          - not_null
+
   - name: mart_state_risk_engagement
     description: "State-level analytics mart joining citizen engagement with weather alerts."
     columns:

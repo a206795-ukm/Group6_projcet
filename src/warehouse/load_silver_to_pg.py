@@ -28,6 +28,7 @@ s3 = boto3.client(
 TABLES = {
     "weather_warning": "weather_warning.parquet",
     "weather_forecast": "weather_forecast.parquet",
+    "air_pollution_clean": "air_pollution_clean.parquet",
     "people_anonymized": "people_anonymized.parquet",
     "interactions_clean": "interactions_clean.parquet",
 }
