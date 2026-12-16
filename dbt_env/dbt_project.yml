@@ -11,5 +11,4 @@ clean-targets: ["target", "dbt_packages"]
 models:
   env_platform:
     gold:
-      +schema: gold
       +materialized: table
