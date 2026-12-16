@@ -165,6 +165,17 @@ def clean_interactions(people_id_col: str | None):
 
     df = df.drop_duplicates().reset_index(drop=True)
 
+    # Quarantine orphan foreign keys (Referential Integrity Gate)
+    quarantine_dir = Path("data/lake/quarantine")
+    quarantine_dir.mkdir(parents=True, exist_ok=True)
+    valid_hashes = set(pd.read_parquet(SILVER_DIR / "people_anonymized.parquet")["person_hash"])
+    valid_mask = df["person_hash"].isin(valid_hashes)
+    orphans_df = df[~valid_mask].copy()
+    if not orphans_df.empty:
+        orphans_df.to_parquet(quarantine_dir / "interactions_orphans.parquet", index=False)
+        print(f"[Quarantine] Isolated {len(orphans_df)} orphan rows -> data/lake/quarantine/interactions_orphans.parquet")
+    df = df[valid_mask].copy()
+
     out_path = SILVER_DIR / "interactions_clean.parquet"
     df.to_parquet(out_path, index=False)
 
