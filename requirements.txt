@@ -1,0 +1,14 @@
+sentence-transformers
+pandas
+requests
+boto3
+python-dotenv
+psycopg2-binary
+sqlalchemy
+pgvector
+dbt-postgres
+streamlit
+plotly
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+sentence-transformers
