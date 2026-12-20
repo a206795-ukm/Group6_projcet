@@ -242,4 +242,5 @@ __pycache__/
 
 dbt_env/target/
 dbt_env/dbt_packages/
-dbt_env/logs/
+dbt_env/logs/.venv_airflow/
+airflow_home/
