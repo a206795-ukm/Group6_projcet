@@ -115,7 +115,7 @@ This repository does **not** use a `.venv/` directory. It uses:
 ### Step 1 — Verify Auto-Setup & Upload Course People Pack
 
 When the Codespace finishes running `postCreateCommand` (`bash .devcontainer/setup.sh`):
-1. Confirm `.env` and `docker-compose.yml` exist (`.env` is copied automatically from `.env.example` — update `PII_SALT` if desired):
+1. Confirm `.env` and `docker-compose.yml` exist (`.env` is copied automatically from `.env.example` with a randomly generated `PII_SALT`):
    ```bash
    cd /workspaces/Group6_projcet
    ls -la .env docker-compose.yml
@@ -148,7 +148,7 @@ docker compose ps
 Confirm all 3 containers are running:
 - `env_postgres` (`pgvector/pgvector:pg16`, port `5432`)
 - `env_adminer` (`adminer`, forwarded port `8081`)
-- `env_objectstore` (`cgr.dev/chainguard/minio`, port `19000`)
+- `env_objectstore` (`cgr.dev/chainguard/minio`, port `19000` — the `lake` bucket is created automatically on first pipeline run)
 
 ### Step 3 — Create `.venv_airflow` (One-Time Setup in a Fresh Codespace)
 
@@ -162,10 +162,8 @@ source .venv_airflow/bin/activate
 # Equivalent from any directory: source /workspaces/Group6_projcet/.venv_airflow/bin/activate
 pip install --upgrade pip
 
-AIRFLOW_VERSION=2.10.5
-PYTHON_VERSION="$(python3 -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')"
-CONSTRAINT_URL="[https://raw.githubusercontent.com/apache/airflow/constraints-$](https://raw.githubusercontent.com/apache/airflow/constraints-$){AIRFLOW_VERSION}/constraints-${PYTHON_VERSION}.txt"
-pip install "apache-airflow==${AIRFLOW_VERSION}" --constraint "${CONSTRAINT_URL}"
+pip install "apache-airflow==2.10.5" \
+  --constraint "https://raw.githubusercontent.com/apache/airflow/constraints-2.10.5/constraints-3.12.txt"
 ```
 
 Verify installation:

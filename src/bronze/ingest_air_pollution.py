@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import boto3
+from botocore.exceptions import ClientError
 import pandas as pd
 import requests
 from dotenv import load_dotenv
@@ -24,7 +25,21 @@ CSV_URL = "https://storage.data.gov.my/environment/air_pollution.csv"
 API_URL = "https://api.data.gov.my/data-catalogue?id=air_pollution"
 
 
+def ensure_bucket(bucket_name: str):
+    try:
+        s3.head_bucket(Bucket=bucket_name)
+    except ClientError as e:
+        code = str(e.response.get("Error", {}).get("Code", ""))
+        status = e.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+        if code in ("404", "NoSuchBucket", "NotFound") or status == 404:
+            s3.create_bucket(Bucket=bucket_name)
+            print(f"[MinIO] Created bucket -> {bucket_name}")
+        else:
+            raise
+
+
 def upload_bronze(local_path: Path, object_key: str):
+    ensure_bucket(S3_BUCKET)
     s3.upload_file(str(local_path), S3_BUCKET, object_key)
     print(f"[MinIO] Uploaded -> s3://{S3_BUCKET}/{object_key}")
 

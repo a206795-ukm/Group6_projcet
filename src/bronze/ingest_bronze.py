@@ -3,6 +3,7 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 import boto3
+from botocore.exceptions import ClientError
 import requests
 from dotenv import load_dotenv
 
@@ -20,7 +21,21 @@ s3 = boto3.client(
     aws_secret_access_key=os.getenv("S3_SECRET_KEY", "minioadmin"),
 )
 
+def ensure_bucket(bucket_name: str):
+    try:
+        s3.head_bucket(Bucket=bucket_name)
+    except ClientError as e:
+        code = str(e.response.get("Error", {}).get("Code", ""))
+        status = e.response.get("ResponseMetadata", {}).get("HTTPStatusCode")
+        if code in ("404", "NoSuchBucket", "NotFound") or status == 404:
+            s3.create_bucket(Bucket=bucket_name)
+            print(f"[MinIO] Created bucket -> {bucket_name}")
+        else:
+            raise
+
+
 def upload_to_minio(local_path: Path, object_key: str):
+    ensure_bucket(S3_BUCKET)
     s3.upload_file(str(local_path), S3_BUCKET, object_key)
     print(f"[MinIO] Uploaded -> s3://{S3_BUCKET}/{object_key}")
 
@@ -41,11 +56,15 @@ def fetch_api_to_bronze(name: str, url: str, run_ts: str):
         print(f"[Warning] Failed to fetch {name}: {e}")
 
 def ingest_people_pack():
-    for csv_name in ["people.csv", "interactions.csv"]:
+    required = ["people.csv", "interactions.csv"]
+    missing = [str(PEOPLE_PACK_DIR / f) for f in required if not (PEOPLE_PACK_DIR / f).exists()]
+    if missing:
+        raise FileNotFoundError(
+            f"[Error] Missing People Pack file(s): {', '.join(missing)}. "
+            "Upload people.csv and interactions.csv into data/raw/people_pack/ first."
+        )
+    for csv_name in required:
         src_file = PEOPLE_PACK_DIR / csv_name
-        if not src_file.exists():
-            print(f"[Error] Missing {src_file}! Please check data/raw/people_pack/")
-            continue
         dst_file = BRONZE_DIR / csv_name
         dst_file.write_bytes(src_file.read_bytes())
         print(f"[Local] Copied raw {csv_name} -> {dst_file}")
