@@ -236,11 +236,12 @@ data/raw/people_pack/
 data/lake/
 .env
 airflow/
+airflow_home/
 *.db
 __pycache__/
 .venv/
+.venv_airflow/
 
 dbt_env/target/
 dbt_env/dbt_packages/
-dbt_env/logs/.venv_airflow/
-airflow_home/
+dbt_env/logs/
